@@ -66,3 +66,7 @@ Reference: https://android-developers.googleblog.com/2026/05/android-ui-developm
 
 ## Runbook (obowiązkowy)
 Utrzymuj [runbook](docs/operations/runbook.md) jako kanoniczną instrukcję operacyjną. Aktualizuj go w tym samym PR co zmiana poleceń, środowiska lub procedur awaryjnych; nie usuwaj ani nie duplikuj.
+
+## GUI (KISS)
+Jeśli GUI jest potrzebne, twórz prosty, surowy interfejs: standardowe kontrolki, neutralne kolory, zwarty układ i czytelne statusy/logi. Okno desktopowe domyślnie ok. 760×530 px (wzorzec AutoCzat), skalowalne; bez wymuszonej maksymalizacji, ozdobników i nadmiaru paneli. Dopasuj rozmiar do zadania, DPI i dostępności; nie blokuj uzasadnionych wyjątków.
+Na Androidzie stosuj analogiczną prostotę i responsywny układ, bez narzucania wymiarów okna desktopowego.
