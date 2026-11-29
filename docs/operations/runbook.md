@@ -15,3 +15,6 @@ Przy FAIL zapisz pierwszy błąd, dokładny SHA, polecenie i wersje narzędzi. N
 
 ## Odtworzenie i odbiór
 Zabezpiecz konfiguracje i wyniki w uprawnionym magazynie; odtwórz poprzedni zweryfikowany SHA w osobnym katalogu i ponownie uruchom kontrole. Nie wykonuj force-push ani automatycznego usuwania danych. W PR zapisz wyniki PASS/FAIL/NOT_RUN oraz blokady. Publikacja i zmiany produkcyjne wymagają odrębnej zgody.
+
+## Rzeczywista aparatura
+Przy rzeczywistym połączeniu korzystaj z uprawnionej lokalnej kopii [Devices](https://github.com/MatPomGit/devices), przypiętego SHA i zatwierdzonego `equipment_id`. Tam utrzymywane są specyfikacje, procedury kalibracji, kontrakty połączeń i sondy diagnostyczne. Nie kopiuj prywatnego inwentarza. Testy offline, mock oraz CI nie wymagają Devices. Brak sprzętu lub dostępu oznacza NOT_RUN; nie potwierdza kompatybilności.
