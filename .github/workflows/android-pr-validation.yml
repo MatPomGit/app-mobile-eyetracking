@@ -41,6 +41,7 @@ jobs:
       - name: Compile and run unit tests
         run: |
           chmod +x gradlew
+          test -s docs/operations/runbook.md
           ./gradlew --no-daemon assembleDebug testDebugUnitTest
       - name: Upload unit test evidence
         if: always()
