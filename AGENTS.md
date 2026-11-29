@@ -65,7 +65,7 @@ Reference: https://android-developers.googleblog.com/2026/05/android-ui-developm
 - Przed wyborem JUMP, rezerwacją Issues, wykorzystaniem skilli, testowaniem i review czytaj [procedurę](docs/development/agent-workflow.md). Nie rozszerza ona prawa do danych twarzy i uczestników ani nie stanowi dowodu skuteczności eyetrackera.
 
 ## Runbook (obowiązkowy)
-Utrzymuj [runbook](docs/operations/runbook.md) jako kanoniczną instrukcję operacyjną. Aktualizuj go w tym samym PR co zmiana poleceń, środowiska lub procedur awaryjnych; nie usuwaj ani nie duplikuj.
+Utrzymuj [runbook](docs/runbook.md) jako kanoniczną instrukcję operacyjną. Aktualizuj go w tym samym PR co zmiana poleceń, środowiska lub procedur awaryjnych; nie usuwaj ani nie duplikuj.
 
 ## GUI (KISS)
 Jeśli GUI jest potrzebne, twórz prosty, surowy interfejs: standardowe kontrolki, neutralne kolory, zwarty układ i czytelne statusy/logi. Okno desktopowe domyślnie ok. 760×530 px (wzorzec AutoCzat), skalowalne; bez wymuszonej maksymalizacji, ozdobników i nadmiaru paneli. Dopasuj rozmiar do zadania, DPI i dostępności; nie blokuj uzasadnionych wyjątków.
