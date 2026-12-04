@@ -1,6 +1,7 @@
 name: Android PR isolated validation
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - '.github/workflows/android*.yml'
