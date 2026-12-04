@@ -4,7 +4,8 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
-      - '.github/workflows/android*.yml'
+      - '.github/workflows/**'
+      - '.github/actions/**'
       - 'app/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -26,6 +27,33 @@ jobs:
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Reject cloud storage operations before build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          forbidden = re.compile(
+              r"actions/(?:upload-(?:pages-)?artifact|cache(?:/[\w-]+)?)@"
+              r"|softprops/action-gh-release@|@actions/(?:artifact|cache)\b"
+              r"|gradle/(?:actions/setup-gradle|gradle-build-action)@"
+              r"|actions/setup-(?:go|node)@"
+              r"|\bgh\s+release\s+(?:create|upload)\b"
+              r"|/actions/(?:artifacts|caches)\b"
+              r"|\bACTIONS_(?:RUNTIME_TOKEN|RESULTS_URL|CACHE_URL)\b"
+              r"|\btype\s*=\s*gha\b|site-visual-" + "checks" +
+              r"|(?<![\w-])['\"]?cache['\"]?\s*:\s*[^ \t\n#][^\n]*", re.I
+          )
+          for sample in ("actions/" + "upload-artifact@v4", "cache" + ": gradle"):
+              if not forbidden.search(sample):
+                  raise SystemExit("Storage guard regression")
+          for folder in (Path(".github/workflows"), Path(".github/actions")):
+              for path in folder.rglob("*"):
+                  if path.is_file() and path.suffix in (".yml", ".yaml"):
+                      for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                          if not line.lstrip().startswith("#") and forbidden.search(line):
+                              raise SystemExit(f"Storage policy violation: {path}:{number}")
+          PY
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin

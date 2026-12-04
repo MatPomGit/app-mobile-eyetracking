@@ -22,3 +22,5 @@ Przy rzeczywistym połączeniu korzystaj z uprawnionej lokalnej kopii [Devices](
 ## Actions Storage
 
 Stosuj politykę AGENTS.md. Walidacja Androida zachowuje kod wyjścia i tekstowy log Gradle; raporty XML i paczki nie są przesyłane. Cache Gradle wyłączony. Pełne raporty pozostają w lokalnym ignorowanym build/.
+
+Przed kompilacją workflow PR wykonuje statyczną kontrolę `.github/workflows` i `.github/actions`. Zmiany w tych katalogach są objęte tym samym wyzwalaczem PR. Lint nie zastępuje kontroli kodu pośredniego.

@@ -74,6 +74,8 @@ Na Androidzie stosuj analogiczną prostotę i responsywny układ, bez narzucania
 ## Aparatura (Devices)
 Jeśli aplikacja korzysta z rzeczywistych urządzeń, źródłem kontraktów, kalibracji i diagnostyki jest `MatPomGit/devices`. Używaj ID urządzenia i przypiętego SHA; nie kopiuj prywatnego inwentarza. Dostęp wyłącznie na uprawnionym stanowisku; tryb offline, mock i CI nie wymagają prywatnego repo. Brak sprzętu oznacza NOT_RUN.
 
-## Polityka przechowywania danych (v1.0.0)
+## Polityka przechowywania danych (v1.0.1)
 
 Zero-spend. Preferuj aktualizację istniejących plików; maks. 5 nowych śledzonych plików na PR bez osobnej zgody. Nie commituj buildów, cache, logów, zrzutów, duplikatów ani tymczasowych wyników. Zachowuj wymagane źródła i dowody naukowe; dane duże lub chronione trzymaj w zatwierdzonym magazynie lokalnym, nie usuwaj automatycznie. CI domyślnie nie przesyła artefaktów diagnostycznych ani cache; zakaz zrzutów/filmów/trace Playwright i `site-visual-checks`. Dopuszczone artefakty: jawna zgoda, potwierdzone saldo Actions Storage poniżej 75%, retencja 1 dzień, maks. 10 MiB łącznie na run przed uploadem. Przy nieznanym saldzie lub >=75% nie przesyłaj. Wymagane pakiety instalacyjne i GitHub Pages tylko jako osobno zatwierdzony wyjątek z jawnym limitem i retencją 1 dzień; nie duplikuj Release i Actions artifact. Zmienna repo `ACTIONS_STORAGE_APPROVED=true` jest wyłącznie ręcznym potwierdzeniem właściciela po kontroli salda, nie pomiarem; domyślnie brak zgody, usuń flagę po zatwierdzonym run. Nie uruchamiaj płatnych kontroli. Raportuj liczbę nowych plików i wyjątki w PR.
+
+Walidacja PR Androida odrzuca standardowe akcje uploadu/cache oraz akcje z domyślnym cache przed buildem; jest to konserwatywny lint YAML, nie pełna kontrola skryptów i platformy.
