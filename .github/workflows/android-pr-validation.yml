@@ -35,7 +35,7 @@ jobs:
           from pathlib import Path
           forbidden = re.compile(
               r"actions/(?:upload-(?:pages-)?artifact|cache(?:/[\w-]+)?)@"
-              r"|softprops/action-gh-release@|@actions/(?:artifact|cache)\b"
+              r"|softprops/" + r"action-gh-release@|@actions/(?:artifact|cache)\b"
               r"|gradle/(?:actions/setup-gradle|gradle-build-action)@"
               r"|actions/setup-(?:go|node)@"
               r"|\bgh\s+release\s+(?:create|upload)\b"
