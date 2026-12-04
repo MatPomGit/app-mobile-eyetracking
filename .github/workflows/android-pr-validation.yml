@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   exact-head:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -43,10 +43,3 @@ jobs:
           chmod +x gradlew
           test -s docs/runbook.md
           ./gradlew --no-daemon assembleDebug testDebugUnitTest
-      - name: Upload unit test evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: android-unit-results
-          path: app/build/test-results/testDebugUnitTest/
-          if-no-files-found: warn
