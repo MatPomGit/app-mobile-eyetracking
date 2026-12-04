@@ -18,3 +18,9 @@ Zabezpiecz konfiguracje i wyniki w uprawnionym magazynie; odtwórz poprzedni zwe
 
 ## Rzeczywista aparatura
 Przy rzeczywistym połączeniu korzystaj z uprawnionej lokalnej kopii [Devices](https://github.com/MatPomGit/devices), przypiętego SHA i zatwierdzonego `equipment_id`. Tam utrzymywane są specyfikacje, procedury kalibracji, kontrakty połączeń i sondy diagnostyczne. Nie kopiuj prywatnego inwentarza. Testy offline, mock oraz CI nie wymagają Devices. Brak sprzętu lub dostępu oznacza NOT_RUN; nie potwierdza kompatybilności.
+
+## Actions Storage
+
+Stosuj politykę AGENTS.md. Walidacja Androida zachowuje kod wyjścia i tekstowy log Gradle; raporty XML i paczki nie są przesyłane. Cache Gradle wyłączony. Pełne raporty pozostają w lokalnym ignorowanym build/.
+
+Przed kompilacją workflow PR wykonuje statyczną kontrolę `.github/workflows` i `.github/actions`. Zmiany w tych katalogach są objęte tym samym wyzwalaczem PR. Lint nie zastępuje kontroli kodu pośredniego.

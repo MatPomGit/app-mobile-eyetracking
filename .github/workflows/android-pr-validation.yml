@@ -1,9 +1,11 @@
 name: Android PR isolated validation
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
-      - '.github/workflows/android*.yml'
+      - '.github/workflows/**'
+      - '.github/actions/**'
       - 'app/**'
       - 'gradle/**'
       - '*.gradle.kts'
@@ -12,8 +14,45 @@ on:
 permissions:
   contents: read
 jobs:
-  exact-head:
+  storage-policy:
     if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Reject cloud storage operations before build
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          forbidden = re.compile(
+              r"actions/(?:upload-(?:pages-)?artifact|cache(?:/[\w-]+)?)@"
+              r"|softprops/" + r"action-gh-release@|@actions/(?:artifact|cache)\b"
+              r"|gradle/(?:actions/setup-gradle|gradle-build-action)@"
+              r"|actions/setup-(?:go|node)@"
+              r"|\bgh\s+release\s+(?:create|upload)\b"
+              r"|/actions/(?:artifacts|caches)\b"
+              r"|\bACTIONS_(?:RUNTIME_TOKEN|RESULTS_URL|CACHE_URL)\b"
+              r"|\btype\s*=\s*gha\b|site-visual-" + "checks" +
+              r"|(?<![\w-])['\"]?cache['\"]?\s*:\s*[^ \t\n#][^\n]*", re.I
+          )
+          for sample in ("actions/" + "upload-artifact@v4", "cache" + ": gradle"):
+              if not forbidden.search(sample):
+                  raise SystemExit("Storage guard regression")
+          for folder in (Path(".github/workflows"), Path(".github/actions")):
+              for path in folder.rglob("*"):
+                  if path.is_file() and path.suffix in (".yml", ".yaml"):
+                      for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                          if not line.lstrip().startswith("#") and forbidden.search(line):
+                              raise SystemExit(f"Storage policy violation: {path}:{number}")
+          PY
+  exact-head:
+    needs: storage-policy
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -43,10 +82,3 @@ jobs:
           chmod +x gradlew
           test -s docs/runbook.md
           ./gradlew --no-daemon assembleDebug testDebugUnitTest
-      - name: Upload unit test evidence
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: android-unit-results
-          path: app/build/test-results/testDebugUnitTest/
-          if-no-files-found: warn
