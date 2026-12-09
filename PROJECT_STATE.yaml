@@ -16,7 +16,7 @@ evidence_state:
   android_ci_workflow: passing
   camera_pipeline: not_implemented
   gaze_estimation_engine: not_implemented
-  calibration_engine: not_implemented
+  calibration_engine: affine_fit_synthetic_only
   research_export: not_implemented
   software_validation: not_run
   participant_validation_data: not_collected

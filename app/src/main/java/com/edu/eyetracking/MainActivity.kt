@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
+import com.edu.eyetracking.measurement.SyntheticCalibrationCheck
 import com.edu.eyetracking.ui.theme.EdgeEyeTrackingTheme
 import android.app.Activity
 
@@ -125,7 +126,7 @@ fun HomeScreen(
             style = MaterialTheme.typography.headlineMedium
         )
         Text(
-            text = "Witaj w Edge Eye Tracking. Aby rozpocząć, wybierz odpowiedni moduł śledzenia wzroku z dolnego menu lub użyj przycisków poniżej. Upewnij się, że Twoje urządzenie jest stabilne.",
+            text = "Witaj w Edge Eye Tracking. W zakładce Kalibracja możesz uruchomić test techniczny na danych syntetycznych. Pomiar wzroku wymaga jeszcze kamery i estymatora.",
             textAlign = TextAlign.Center
         )
         
@@ -174,7 +175,7 @@ fun ModulesScreen(modifier: Modifier = Modifier) {
     val modules = listOf(
         "Akwizycja obrazu z przedniej kamery — do implementacji",
         "Estymator punktu patrzenia — do implementacji",
-        "Kalibracja uczestnika — do implementacji",
+        "Kalibracja: dostępny test syntetyczny; tryb uczestnika w przygotowaniu",
         "Kontrola jakości i eksport badawczy — do implementacji"
     )
 
@@ -210,6 +211,7 @@ fun ModulesScreen(modifier: Modifier = Modifier) {
 
 @Composable
 fun CalibrationScreen(modifier: Modifier = Modifier) {
+    var result by rememberSaveable { mutableStateOf<Double?>(null) }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -222,19 +224,21 @@ fun CalibrationScreen(modifier: Modifier = Modifier) {
             style = MaterialTheme.typography.headlineMedium
         )
         Text(
-            text = "Podążaj wzrokiem za kropką na ekranie, aby skalibrować system.",
+            text = "Test dopasowuje przekształcenie na czterech wygenerowanych parach i oblicza błąd na trzech odrębnych parach.",
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(vertical = 16.dp)
         )
         Text(
-            text = "Kalibracja nie jest jeszcze zaimplementowana. Ten ekran nie zapisuje pomiarów.",
+            text = "Test nie korzysta z kamery, nie zapisuje pomiaru i nie określa dokładności śledzenia wzroku.",
             textAlign = TextAlign.Center,
         )
         Button(
-            onClick = {},
-            enabled = false,
+            onClick = { result = SyntheticCalibrationCheck.heldOutRmse() },
         ) {
-            Text("Kalibracja niedostępna")
+            Text("Uruchom test syntetyczny")
+        }
+        result?.let { rmse ->
+            Text("RMSE w jednostkach znormalizowanych: %.3e".format(java.util.Locale.ROOT, rmse))
         }
     }
 }
