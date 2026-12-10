@@ -4,7 +4,7 @@ Research and engineering repository for evaluating whether a commodity Android d
 
 ## Current implementation status
 
-The current Android application is a **UI scaffold only**. It contains navigation for modules, calibration and measurements, but it does not yet implement a camera acquisition pipeline, face/eye landmark estimation, gaze estimation, calibration fitting, quality control or research-grade export. The UI must not be treated as evidence that eye tracking works.
+The current Android application is a **an engineering prototype**. The Kalibracja tab checks an affine fit on generated calibration pairs and reports RMSE on separate generated evaluation pairs. It has no camera acquisition, face/eye landmarks, gaze estimator, participant calibration, live quality control, or research-grade export. The UI must not be treated as evidence that eye tracking works.
 
 ## Scientific scope
 
