@@ -14,9 +14,10 @@ evidence_state:
   typed_measurement_contract: available
   measurement_contract_tests: passed_android_ci_2026_10_01
   android_ci_workflow: passing
-  camera_pipeline: not_implemented
+  camera_pipeline: camera_x_front_diagnostic_device_unverified
   gaze_estimation_engine: not_implemented
   calibration_engine: affine_fit_synthetic_only
+  diagnostic_export: aggregate_json_only
   research_export: not_implemented
   software_validation: not_run
   participant_validation_data: not_collected

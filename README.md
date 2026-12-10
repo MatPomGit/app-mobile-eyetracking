@@ -4,7 +4,7 @@ Research and engineering repository for evaluating whether a commodity Android d
 
 ## Current implementation status
 
-The current Android application is a **an engineering prototype**. The Kalibracja tab checks an affine fit on generated calibration pairs and reports RMSE on separate generated evaluation pairs. It has no camera acquisition, face/eye landmarks, gaze estimator, participant calibration, live quality control, or research-grade export. The UI must not be treated as evidence that eye tracking works.
+The current Android application is a **an engineering prototype**. The Kalibracja tab checks an affine fit on generated calibration pairs and reports RMSE on separate generated evaluation pairs. The Pomiary tab can open the front camera on explicit request, show a live local preview and export frame-timing aggregates as JSON. It has no face/eye landmarks, gaze estimator, participant calibration, live gaze quality control or research-grade export. The UI must not be treated as evidence that eye tracking works.
 
 ## Scientific scope
 

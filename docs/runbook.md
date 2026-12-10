@@ -8,7 +8,13 @@ Sprawdź `git rev-parse HEAD`, `git status --short`, [AGENTS.md](../AGENTS.md), 
 ./gradlew --no-daemon assembleDebug testDebugUnitTest
 ```
 
-Użyj wersji JDK, Gradle i Android SDK z CI; sprawdź obecność wymaganego android.jar. Instaluj APK debug jedynie na zatwierdzonym emulatorze lub urządzeniu testowym. Przed sesją sprawdź zgodę, kalibrację, uprawnienia kamery i miejsce na dane; zatrzymaj sesję w razie utraty jakości lub zgody. Nie traktuj testów jednostkowych jako walidacji pomiaru fizjologicznego ani klinicznego.
+Uruchom Gradle na zainstalowanym JDK 21. Ustaw JAVA_HOME, jeśli system domyślnie wybiera inny JDK. Użyj Android SDK 36.1 i sprawdź obecność wymaganego android.jar. Instaluj APK debug jedynie na zatwierdzonym emulatorze lub urządzeniu testowym. Przed sesją sprawdź zgodę, kalibrację, uprawnienia kamery i miejsce na dane; zatrzymaj sesję w razie utraty jakości lub zgody. Nie traktuj testów jednostkowych jako walidacji pomiaru fizjologicznego ani klinicznego.
+
+## Diagnostyka przedniej kamery
+
+Na zatwierdzonym urządzeniu otwórz **Pomiary** i wybierz **Włącz przednią kamerę**. Po zgodzie Androida poczekaj na podgląd, wybierz **Zatrzymaj** i użyj **Zapisz raport JSON**. W oknie systemowym wybierz lokalny katalog. Raport zawiera liczbę dostarczonych klatek, liczbę odrzuconych znaczników czasu, odstęp między pierwszą i ostatnią przyjętą klatką oraz średnią kadencję dostarczania. Kadencja dotyczy klatek dostarczonych do analizatora. Nie określa dokładności śledzenia, liczby zgubionych klatek ani opóźnienia sensora. Aplikacja nie zapisuje klatek, absolutnych znaczników czasu ani identyfikatorów.
+
+Na urządzeniu sprawdź udany podgląd, odmowę zgody, brak przedniej kamery, zatrzymanie, zapis raportu, powrót z tła i wyjście z zakładki. Po opuszczeniu zakładki lub przejściu w tło kamera zwalnia zasoby. Ponowne włączenie wymaga przycisku. Po anulowaniu okna eksportu lub błędzie raport pozostaje dostępny do ponownej próby w tym ekranie.
 
 ## Diagnostyka i zatrzymanie
 Przy FAIL zapisz pierwszy błąd, dokładny SHA, polecenie i wersje narzędzi. Napraw przyczynę i powtórz właściwy test. Zatrzymuj tylko własne procesy, zachowaj wyniki częściowe. Brak danych lub środowiska oznacz NOT_RUN/UNAVAILABLE.
