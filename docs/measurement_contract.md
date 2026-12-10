@@ -52,6 +52,10 @@ At minimum plan for:
 
 Metric definitions and units must be frozen before participant outcome analysis.
 
+## Engineering camera diagnostics
+
+The engineering report is separate from research samples. Schema 1 records accepted and ignored timestamp counts, the relative first-to-last span in nanoseconds, and (accepted count minus one) divided by that span in seconds. The latter two fields are null when fewer than two accepted timestamps are available. Accept timestamps in strictly increasing order. The analyzer uses CameraX frame metadata without decoding image planes. Delivered cadence is neither sensor latency nor an estimate of dropped frames. The export contains no individual timestamps, pictures, landmarks, identifiers or gaze coordinates.
+
 ## Privacy
 
 Default research behavior:

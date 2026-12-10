@@ -89,7 +89,7 @@ fun EdgeEyeTrackingApp() {
                 AppDestinations.CALIBRATION -> CalibrationScreen(
                     modifier = Modifier.padding(innerPadding)
                 )
-                AppDestinations.TRACKING -> TrackingScreen(
+                AppDestinations.TRACKING -> CameraDiagnosticsScreen(
                     modifier = Modifier.padding(innerPadding)
                 )
             }
@@ -126,7 +126,7 @@ fun HomeScreen(
             style = MaterialTheme.typography.headlineMedium
         )
         Text(
-            text = "Witaj w Edge Eye Tracking. W zakładce Kalibracja możesz uruchomić test techniczny na danych syntetycznych. Pomiar wzroku wymaga jeszcze kamery i estymatora.",
+            text = "Witaj w Edge Eye Tracking. W zakładce Kalibracja możesz uruchomić test techniczny na danych syntetycznych. W zakładce Pomiary możesz sprawdzić przednią kamerę. Pomiar wzroku wymaga jeszcze estymatora.",
             textAlign = TextAlign.Center
         )
         
@@ -173,10 +173,10 @@ fun HomeScreen(
 @Composable
 fun ModulesScreen(modifier: Modifier = Modifier) {
     val modules = listOf(
-        "Akwizycja obrazu z przedniej kamery — do implementacji",
+        "Przednia kamera: podgląd i diagnostyka kadencji",
         "Estymator punktu patrzenia — do implementacji",
         "Kalibracja: dostępny test syntetyczny; tryb uczestnika w przygotowaniu",
-        "Kontrola jakości i eksport badawczy — do implementacji"
+        "Eksport diagnostyki kamery; pomiar wzroku w przygotowaniu"
     )
 
     Column(
@@ -243,26 +243,6 @@ fun CalibrationScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-fun TrackingScreen(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Text(
-            text = "Moduł Śledzenia",
-            style = MaterialTheme.typography.headlineMedium
-        )
-        Text(
-            text = "Pipeline śledzenia wzroku nie jest jeszcze zaimplementowany. Ten ekran nie uruchamia kamery ani nie zapisuje danych gaze.",
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
-    }
-}
 
 @Preview(showBackground = true)
 @Composable
