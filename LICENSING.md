@@ -1,6 +1,6 @@
 # Licencjonowanie materiałów badawczych
 
-W programie **arc-mobile-eyetracking** licencje zależą od typu materiału i praw jego autorów.
+W programie **app-mobile-eyetracking** licencje zależą od typu materiału i praw jego autorów.
 
 - **Oprogramowanie** (kod, skrypty, testy, konfiguracje i narzędzia): **Apache License 2.0** ([LICENSE](LICENSE)). Istniejące uprawnienia i odrębne informacje o licencjach plików pozostają ważne.
 - **Oryginalne autorskie treści naukowe** (teksty manuskryptów, protokoły, dokumentacja badawcza) są udostępniane na **Creative Commons Attribution 4.0 International** ([pełne warunki](LICENSES/CC-BY-4.0.txt); `CC-BY-4.0`) wyłącznie w zakresie, w którym autorzy posiadają prawo ich licencjonowania. Wymagane jest wskazanie autorstwa, źródła, licencji i zmian.

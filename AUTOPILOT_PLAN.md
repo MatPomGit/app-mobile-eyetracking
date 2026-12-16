@@ -1,6 +1,6 @@
-# Plan realizacji: arc-mobile-eyetracking
+# Plan realizacji: app-mobile-eyetracking
 
-**Wersja dokumentu: 1.0.0. Data: 2026-10-13.**
+**Wersja dokumentu: 1.0.1. Data: 2026-10-13.**
 **Status: plan prac, zadania poniżej nie są oznaczone jako wykonane.**
 
 Plan jest rozwinięciem aktualnego PROJECT_STATE.yaml i istniejących protokołów. Nie zmienia hipotez, kryteriów, zamrożonych metod ani statusu zgłoszeń. Źródła naukowe oraz dowody pozostają w dotychczasowych rejestrach. Przed następnym wykonaniem odczytaj bieżący main i sprawdź zmiany wobec tego snapshotu.
@@ -13,12 +13,12 @@ Plan jest rozwinięciem aktualnego PROJECT_STATE.yaml i istniejących protokoł�
 
 ## Źródła i istniejące instrukcje
 
-- [AGENTS.md](https://github.com/MatPomGit/arc-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/AGENTS.md)
-- [PROJECT_STATE.yaml](https://github.com/MatPomGit/arc-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/PROJECT_STATE.yaml)
-- [README.md](https://github.com/MatPomGit/arc-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/README.md)
-- [docs/measurement_contract.md](https://github.com/MatPomGit/arc-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/docs/measurement_contract.md)
-- [docs/research_plan.md](https://github.com/MatPomGit/arc-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/docs/research_plan.md)
-- [research/quality_manifest.yaml](https://github.com/MatPomGit/arc-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/research/quality_manifest.yaml)
+- [AGENTS.md](https://github.com/MatPomGit/app-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/AGENTS.md)
+- [PROJECT_STATE.yaml](https://github.com/MatPomGit/app-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/PROJECT_STATE.yaml)
+- [README.md](https://github.com/MatPomGit/app-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/README.md)
+- [docs/measurement_contract.md](https://github.com/MatPomGit/app-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/docs/measurement_contract.md)
+- [docs/research_plan.md](https://github.com/MatPomGit/app-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/docs/research_plan.md)
+- [research/quality_manifest.yaml](https://github.com/MatPomGit/app-mobile-eyetracking/blob/6cd1171d4d71c0256b4d9ed2c3cb64a47fe22e69/research/quality_manifest.yaml)
 
 ## Kolejność zadań
 

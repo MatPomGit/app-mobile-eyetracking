@@ -1,4 +1,4 @@
-# Screening of remaining FUTURE_RESEARCH_PROPOSALS | arc-mobile-eyetracking | 2026-10-12
+# Screening of remaining FUTURE_RESEARCH_PROPOSALS | app-mobile-eyetracking | 2026-10-12
 
 **Scope:** initial evidence-and-ownership gate, not a systematic review, not a new manuscript. Based on the [candidate register](../FUTURE_RESEARCH_PROPOSALS.md). No protocols changed, no participant recruitment, no experiments or submission.
 
@@ -12,6 +12,6 @@
 - Gaze Label Alignment AAAI 2025: [10.1609/aaai.v39i9.33060](https://doi.org/10.1609/aaai.v39i9.33060).
 - Iwama et al. 2024 EEG latency/jitter: [10.1016/j.neures.2023.12.003](https://doi.org/10.1016/j.neures.2023.12.003).
 
-**Search date:** 2026-10-12. Queries: `arc-mobile-eyetracking novelty prior art`, plus topic-specific terms: F-GAZE-01, F-GAZE-02. Publisher and academic repository pages checked for existence and abstract-level overlap; no full-text systematic verification. 
+**Search date:** 2026-10-12. Queries: `app-mobile-eyetracking novelty prior art`, plus topic-specific terms: F-GAZE-01, F-GAZE-02. Publisher and academic repository pages checked for existence and abstract-level overlap; no full-text systematic verification. 
 
 **Next gate:** independent claim, actual data rights/availability, baseline, minimum cost and nonoverlap with active manuscripts. Record negative decisions; do not create manuscript directories prematurely.
