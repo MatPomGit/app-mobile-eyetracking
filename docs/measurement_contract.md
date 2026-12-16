@@ -60,7 +60,7 @@ Each start creates a fresh stream with an app Git SHA, app version and versioned
 
 Accept readable YUV_420_888 buffers with three nonempty planes. Reject malformed metadata or unreadable buffers explicitly. Clear current metadata when a frame is rejected or the stream ends. A valid next frame recovers from a frame rejection. Optical occlusion and eye visibility are not assessed by this adapter and remain responsibilities of the estimator. CameraX keeps only the latest image when analysis falls behind; the number of frames discarded upstream is not observable here. Delivered cadence is neither sensor latency nor an estimate of dropped frames.
 
-The analyzer releases each ImageProxy in a finally block. The export contains no individual timestamps, pictures, landmarks, identifiers or gaze coordinates.
+The analyzer releases each ImageProxy in a finally block, including inactive callbacks and image-read failures. It does not read a proxy after the stream ends. An inaccessible image or plane reported by CameraX as an illegal state counts as an invalid image; the next valid frame can recover the stream. The export contains no individual timestamps, pictures, landmarks, identifiers or gaze coordinates.
 
 ## Privacy
 

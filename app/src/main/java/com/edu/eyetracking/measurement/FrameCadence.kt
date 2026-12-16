@@ -47,6 +47,9 @@ internal class CameraAcquisitionAdapter(private val provenance: CameraStreamProv
     private var latestMetadata: CameraFrameMetadata? = null
     private var lastRejection: FrameRejection? = null
 
+    val isAcquiring: Boolean
+        get() = state == CameraStreamState.ACTIVE || state == CameraStreamState.INVALID_FRAME
+
     fun start() {
         firstTimestamp = null
         latestTimestamp = null
@@ -80,6 +83,10 @@ internal class CameraAcquisitionAdapter(private val provenance: CameraStreamProv
         return null
     }
 
+    fun rejectUnreadableImage() {
+        if (isAcquiring) reject(FrameRejection.INVALID_IMAGE)
+    }
+
     fun acceptFrame(
         timestampNanos: Long,
         rotationDegrees: Int,
@@ -87,7 +94,7 @@ internal class CameraAcquisitionAdapter(private val provenance: CameraStreamProv
         height: Int,
         readableImage: Boolean,
     ): CameraFrameMetadata? {
-        if (state != CameraStreamState.ACTIVE && state != CameraStreamState.INVALID_FRAME) return null
+        if (!isAcquiring) return null
         val previous = latestTimestamp
         if (timestampNanos < 0 || (previous != null && timestampNanos <= previous)) {
             return reject(FrameRejection.INVALID_TIMESTAMP)

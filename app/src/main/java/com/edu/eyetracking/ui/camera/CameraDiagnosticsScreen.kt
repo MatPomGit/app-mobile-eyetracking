@@ -2,7 +2,6 @@ package com.edu.eyetracking.ui.camera
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.graphics.ImageFormat
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -44,6 +43,7 @@ import com.edu.eyetracking.measurement.CameraDiagnosticReport
 import com.edu.eyetracking.measurement.CameraAcquisitionAdapter
 import com.edu.eyetracking.measurement.CameraStreamProvenance
 import com.edu.eyetracking.measurement.CameraStreamState
+import com.edu.eyetracking.measurement.analyzeImage
 import com.edu.eyetracking.BuildConfig
 import java.io.IOException
 import java.util.concurrent.ExecutionException
@@ -147,7 +147,7 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
             report?.let { snapshot ->
                 Text("Przyjęte klatki: ${snapshot.acceptedFrames}. Odrzucone znaczniki czasu: ${snapshot.ignoredTimestamps}. Nieprawidłowa geometria: ${snapshot.rejectedGeometry}. Nieczytelne klatki: ${snapshot.rejectedImages}.")
                 snapshot.deliveredFramesPerSecond?.let { fps ->
-                    Text("Średnia kadencja dostarczonych klatek: %.1f kl./s".format(fps))
+                    Text("Średnia kadencja przyjętych klatek: %.1f kl./s".format(fps))
                 }
                 Button(
                     enabled = !exportInProgress,
@@ -212,21 +212,7 @@ private fun FrontCameraPreview(
                             ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST
                         )
                         controller.setImageAnalysisAnalyzer(executor, ImageAnalysis.Analyzer { image ->
-                            try {
-                                if (!disposed) {
-                                    acquisition.acceptFrame(
-                                        image.imageInfo.timestamp,
-                                        image.imageInfo.rotationDegrees,
-                                        image.width,
-                                        image.height,
-                                        image.format == ImageFormat.YUV_420_888 &&
-                                            image.planes.size == 3 &&
-                                            image.planes.all { it.buffer.hasRemaining() },
-                                    )
-                                }
-                            } finally {
-                                image.close()
-                            }
+                            acquisition.analyzeImage(image, active = !disposed)
                         })
                         view.controller = controller
                         controller.bindToLifecycle(owner)
@@ -246,7 +232,7 @@ private fun FrontCameraPreview(
         }, executor)
         onDispose {
             disposed = true
-            if (acquisition.snapshot().state in listOf(CameraStreamState.ACTIVE, CameraStreamState.INVALID_FRAME)) {
+            if (acquisition.isAcquiring) {
                 acquisition.stop()
             }
             view.previewStreamState.removeObserver(previewObserver)

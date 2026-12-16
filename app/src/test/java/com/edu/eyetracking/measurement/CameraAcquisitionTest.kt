@@ -1,5 +1,10 @@
 package com.edu.eyetracking.measurement
 
+import android.graphics.ImageFormat
+import androidx.camera.core.ImageInfo
+import androidx.camera.core.ImageProxy
+import java.lang.reflect.Proxy
+import java.nio.ByteBuffer
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -118,5 +123,121 @@ class CameraAcquisitionTest {
         val snapshot = CameraAcquisitionAdapter(provenance).snapshot()
         assertEquals(provenance, snapshot.provenance)
         assertNull(snapshot.latestMetadata)
+    }
+
+    @Test
+    fun cameraProxyIsClosedWhenAcceptedOrRejectedAndStreamRecovers() {
+        val acquisition = session()
+        val valid = FakeImage(10L, rotation = 90)
+        acquisition.analyzeImage(valid.proxy, active = true)
+        assertEquals(1, valid.closeCount)
+        val metadata = acquisition.snapshot().latestMetadata!!
+        assertEquals(10L, metadata.monotonicTimestampNanos)
+        assertEquals(90, metadata.rotationDegrees)
+        assertEquals(2, metadata.width)
+        assertEquals(2, metadata.height)
+        assertFalse(metadata.analysisBufferMirrored)
+
+        val unreadable = FakeImage(11L, throwOnBufferRead = true)
+        acquisition.analyzeImage(unreadable.proxy, active = true)
+        assertEquals(1, unreadable.closeCount)
+        assertEquals(CameraStreamState.INVALID_FRAME, acquisition.snapshot().state)
+        assertEquals(FrameRejection.INVALID_IMAGE, acquisition.snapshot().lastRejection)
+        assertNull(acquisition.snapshot().latestMetadata)
+        assertEquals(1L, acquisition.report().rejectedImages)
+
+        val wrongFormat = FakeImage(12L, format = ImageFormat.JPEG)
+        acquisition.analyzeImage(wrongFormat.proxy, active = true)
+        assertEquals(1, wrongFormat.closeCount)
+        assertEquals(2L, acquisition.report().rejectedImages)
+
+        val emptyPlane = FakeImage(13L, planeSizes = listOf(4, 0, 1))
+        acquisition.analyzeImage(emptyPlane.proxy, active = true)
+        assertEquals(1, emptyPlane.closeCount)
+        assertEquals(3L, acquisition.report().rejectedImages)
+
+        val recovered = FakeImage(14L)
+        acquisition.analyzeImage(recovered.proxy, active = true)
+        assertEquals(1, recovered.closeCount)
+        assertEquals(CameraStreamState.ACTIVE, acquisition.snapshot().state)
+        assertEquals(2L, acquisition.report().acceptedFrames)
+    }
+
+    @Test
+    fun cameraProxyIsClosedWithoutReadingWhenSessionIsInactive() {
+        val acquisition = session()
+        val disposed = FakeImage(10L, throwOnAnyRead = true)
+        acquisition.analyzeImage(disposed.proxy, active = false)
+        assertEquals(1, disposed.closeCount)
+        assertEquals(0, disposed.readCount)
+        acquisition.pause()
+        val late = FakeImage(11L, throwOnAnyRead = true)
+        acquisition.analyzeImage(late.proxy, active = true)
+        assertEquals(1, late.closeCount)
+        assertEquals(0, late.readCount)
+        assertEquals(CameraStreamState.PAUSED, acquisition.report().streamState)
+        assertEquals(0L, acquisition.report().acceptedFrames)
+        assertEquals(0L, acquisition.report().rejectedImages)
+    }
+
+    /**
+     * Synthetic two-by-two YUV buffer. Only the CameraX interface members used
+     * by the analyzer are implemented; no Android runtime or camera is called.
+     */
+    private class FakeImage(
+        timestamp: Long,
+        format: Int = ImageFormat.YUV_420_888,
+        rotation: Int = 0,
+        planeSizes: List<Int> = listOf(4, 1, 1),
+        throwOnBufferRead: Boolean = false,
+        throwOnAnyRead: Boolean = false,
+    ) {
+        var closeCount = 0
+            private set
+        var readCount = 0
+            private set
+
+        private val info = fake<ImageInfo> { name ->
+            when (name) {
+                "getTimestamp" -> timestamp
+                "getRotationDegrees" -> rotation
+                else -> error("Unexpected ImageInfo method: $name")
+            }
+        }
+        private val planes = planeSizes.map { size ->
+            fake<ImageProxy.PlaneProxy> { name ->
+                when (name) {
+                    "getBuffer" -> if (throwOnBufferRead) {
+                        throw IllegalStateException("Plane no longer readable")
+                    } else {
+                        ByteBuffer.allocate(size)
+                    }
+                    else -> error("Unexpected PlaneProxy method: $name")
+                }
+            }
+        }.toTypedArray()
+        val proxy = fake<ImageProxy> { name ->
+            if (name == "close") {
+                closeCount++
+                null
+            } else {
+                readCount++
+                if (throwOnAnyRead) throw AssertionError("Inactive stream read $name")
+                when (name) {
+                    "getImageInfo" -> info
+                    "getWidth", "getHeight" -> 2
+                    "getFormat" -> format
+                    "getPlanes" -> planes
+                    else -> error("Unexpected ImageProxy method: $name")
+                }
+            }
+        }
+
+        companion object {
+            private inline fun <reified T> fake(crossinline call: (String) -> Any?): T =
+                Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, method, _ ->
+                    call(method.name)
+                } as T
+        }
     }
 }
