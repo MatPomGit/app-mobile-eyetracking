@@ -1,4 +1,4 @@
-# ARC Mobile Eye Tracking
+# APP Mobile Eye Tracking
 
 Research and engineering repository for evaluating whether a commodity Android device can provide a reproducible screen-space gaze measurement after explicit calibration.
 
