@@ -54,7 +54,13 @@ Metric definitions and units must be frozen before participant outcome analysis.
 
 ## Engineering camera diagnostics
 
-The engineering report is separate from research samples. Schema 1 records accepted and ignored timestamp counts, the relative first-to-last span in nanoseconds, and (accepted count minus one) divided by that span in seconds. The latter two fields are null when fewer than two accepted timestamps are available. Accept timestamps in strictly increasing order. The analyzer uses CameraX frame metadata without decoding image planes. Delivered cadence is neither sensor latency nor an estimate of dropped frames. The export contains no individual timestamps, pictures, landmarks, identifiers or gaze coordinates.
+The engineering report is separate from research samples. Schema 2 retains the schema 1 timing fields and adds rejected geometry/image counts and terminal stream state. Cadence uses accepted frames only: (accepted count minus one) divided by the first-to-last span in seconds. Span and cadence are null for fewer than two accepted frames.
+
+Each start creates a fresh stream with an app Git SHA, app version and versioned engineering device profile (v1, API level, manufacturer and model). These values stay in memory with the stream. CameraX image timestamps use a camera-specific monotonic nanosecond domain; do not align them to other clocks without qualification. Accept strictly increasing timestamps within each stream. Record the analysis buffer width and height and the clockwise rotation to target orientation. The analysis buffer is not the mirrored front-camera preview.
+
+Accept readable YUV_420_888 buffers with three nonempty planes. Reject malformed metadata or unreadable buffers explicitly. Clear current metadata when a frame is rejected or the stream ends. A valid next frame recovers from a frame rejection. Optical occlusion and eye visibility are not assessed by this adapter and remain responsibilities of the estimator. CameraX keeps only the latest image when analysis falls behind; the number of frames discarded upstream is not observable here. Delivered cadence is neither sensor latency nor an estimate of dropped frames.
+
+The analyzer releases each ImageProxy in a finally block, including inactive callbacks and image-read failures. It does not read a proxy after the stream ends. An inaccessible image or plane reported by CameraX as an illegal state counts as an invalid image; the next valid frame can recover the stream. The export contains no individual timestamps, pictures, landmarks, identifiers or gaze coordinates.
 
 ## Privacy
 

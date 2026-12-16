@@ -12,9 +12,9 @@ Uruchom Gradle na zainstalowanym JDK 21. Ustaw JAVA_HOME, jeśli system domyśln
 
 ## Diagnostyka przedniej kamery
 
-Na zatwierdzonym urządzeniu otwórz **Pomiary** i wybierz **Włącz przednią kamerę**. Po zgodzie Androida poczekaj na podgląd, wybierz **Zatrzymaj** i użyj **Zapisz raport JSON**. W oknie systemowym wybierz lokalny katalog. Raport zawiera liczbę dostarczonych klatek, liczbę odrzuconych znaczników czasu, odstęp między pierwszą i ostatnią przyjętą klatką oraz średnią kadencję dostarczania. Kadencja dotyczy klatek dostarczonych do analizatora. Nie określa dokładności śledzenia, liczby zgubionych klatek ani opóźnienia sensora. Aplikacja nie zapisuje klatek, absolutnych znaczników czasu ani identyfikatorów.
+Na zatwierdzonym urządzeniu otwórz **Pomiary** i wybierz **Włącz przednią kamerę**. Po zgodzie Androida poczekaj na podgląd, wybierz **Zatrzymaj** i użyj **Zapisz raport JSON**. W oknie systemowym wybierz lokalny katalog. Raport w schemacie 2 zawiera liczbę przyjętych klatek, odrzucone znaczniki czasu, błędy geometrii i nieczytelne klatki, końcowy stan strumienia, odstęp między pierwszą i ostatnią przyjętą klatką oraz średnią kadencję przyjętych klatek. Kadencja dotyczy przyjętych klatek analizatora. Nie określa dokładności śledzenia, liczby zgubionych klatek ani opóźnienia sensora. Aplikacja nie zapisuje klatek, absolutnych znaczników czasu ani identyfikatorów.
 
-Na urządzeniu sprawdź udany podgląd, odmowę zgody, brak przedniej kamery, zatrzymanie, zapis raportu, powrót z tła i wyjście z zakładki. Po opuszczeniu zakładki lub przejściu w tło kamera zwalnia zasoby. Ponowne włączenie wymaga przycisku. Po anulowaniu okna eksportu lub błędzie raport pozostaje dostępny do ponownej próby w tym ekranie.
+Na urządzeniu sprawdź udany podgląd, odmowę zgody, brak przedniej kamery, zatrzymanie, zapis raportu, powrót z tła i wyjście z zakładki. Po opuszczeniu zakładki lub przejściu w tło kamera zwalnia zasoby. Ponowne włączenie wymaga przycisku i rozpoczyna nową sesję. Sprawdź również obrót telefonu, zasłonięcie obiektywu i raport po dwóch kolejnych sesjach. Zasłonięta kamera może nadal dostarczać czytelne bufory; diagnostyka nie ocenia widoczności oczu. Po anulowaniu okna eksportu lub błędzie raport pozostaje dostępny do ponownej próby w tym ekranie.
 
 ## Diagnostyka i zatrzymanie
 Przy FAIL zapisz pierwszy błąd, dokładny SHA, polecenie i wersje narzędzi. Napraw przyczynę i powtórz właściwy test. Zatrzymuj tylko własne procesy, zachowaj wyniki częściowe. Brak danych lub środowiska oznacz NOT_RUN/UNAVAILABLE.
@@ -27,6 +27,6 @@ Przy rzeczywistym połączeniu korzystaj z uprawnionej lokalnej kopii [Devices](
 
 ## Actions Storage
 
-Stosuj politykę AGENTS.md. Walidacja Androida zachowuje kod wyjścia i tekstowy log Gradle; raporty XML i paczki nie są przesyłane. Cache Gradle wyłączony. Pełne raporty pozostają w lokalnym ignorowanym build/.
+Stosuj politykę AGENTS.md. Ręczna walidacja Androida na main zachowuje kod wyjścia i tekstowy log Gradle; raporty XML i paczki nie są przesyłane. Cache Gradle wyłączony. Pełne raporty pozostają w lokalnym ignorowanym build/.
 
-Przed kompilacją workflow PR wykonuje statyczną kontrolę `.github/workflows` i `.github/actions`. Zmiany w tych katalogach są objęte tym samym wyzwalaczem PR. Lint nie zastępuje kontroli kodu pośredniego.
+Przed kompilacją ręczny workflow na main wykonuje statyczną kontrolę `.github/workflows` i `.github/actions`. Nie uruchamiaj go na gałęzi PR. Lint nie zastępuje kontroli kodu pośredniego.

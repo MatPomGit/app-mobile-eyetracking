@@ -27,3 +27,15 @@ decisions:
       - derived gaze measurements are the primary research output
     affected_artifacts:
       - docs/measurement_contract.md
+  - id: D-2026-12-16-001
+    date: 2026-12-16
+    decision: "Use one session-scoped CameraX acquisition adapter for frame metadata and aggregate diagnostics (T01, issue 4)."
+    rationale:
+      - keep timestamp acceptance and counters consistent
+      - distinguish sensor buffer rotation from mirrored preview
+      - distinguish unreadable images from unassessed optical visibility
+      - do not infer dropped-frame counts from delivered cadence
+    affected_artifacts:
+      - docs/measurement_contract.md
+      - app/src/main/java/com/edu/eyetracking/measurement/FrameCadence.kt
+      - app/src/main/java/com/edu/eyetracking/ui/camera/CameraDiagnosticsScreen.kt
