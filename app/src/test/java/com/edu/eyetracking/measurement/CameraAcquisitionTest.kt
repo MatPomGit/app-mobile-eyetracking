@@ -1,96 +1,120 @@
 package com.edu.eyetracking.measurement
 
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Assert.assertThrows
+import org.junit.Assert.*
 import org.junit.Test
 
 class CameraAcquisitionTest {
+    private val provenance = CameraStreamProvenance("abcdef123456", "1.1.0", "v1-android-api-36-test")
+    private fun session() = CameraAcquisitionAdapter(provenance).apply { start() }
+    private fun CameraAcquisitionAdapter.frame(
+        ts: Long, rotation: Int = 0, width: Int = 640, height: Int = 480, readable: Boolean = true,
+    ) = acceptFrame(ts, rotation, width, height, readable)
+
     @Test
     fun rejectsInvalidTimestampsAndExportsOnlyAggregateValues() {
-        val cadence = FrameCadence()
+        val acquisition = session()
         listOf(-1L, 123456789100L, 123456789100L, 123456789001L, 123556789100L, 123656789100L)
-            .forEach(cadence::record)
-        val result = cadence.snapshot()
+            .forEach { acquisition.frame(it) }
+        val result = acquisition.report()
         assertEquals(3L, result.acceptedFrames)
         assertEquals(3L, result.ignoredTimestamps)
         assertEquals(200_000_000L, result.spanNanos)
         assertEquals(10.0, result.deliveredFramesPerSecond!!, 0.0001)
-        assertTrue(result.toJson().contains("\"accepted_frame_count\": 3"))
+        assertEquals(setOf("schema_version", "kind", "accepted_frame_count", "ignored_timestamp_count",
+            "rejected_geometry_count", "rejected_image_count", "first_to_last_span_ns",
+            "delivered_frames_per_second", "stream_state"),
+            Regex("(?m)^\\s*\"([^\"]+)\":").findAll(result.toJson()).map { it.groupValues[1] }.toSet())
         assertFalse(result.toJson().contains("123456789100"))
-        assertFalse(result.toJson().contains("device_id"))
+        assertFalse(result.toJson().contains(provenance.appGitSha))
+        assertFalse(result.toJson().contains(provenance.engineeringDeviceProfileId))
     }
 
     @Test
     fun emptyAndSingleFrameReportsHaveNoCadence() {
-        val cadence = FrameCadence()
-        assertNull(cadence.snapshot().deliveredFramesPerSecond)
-        cadence.record(42L)
-        val result = cadence.snapshot()
+        val acquisition = session()
+        assertNull(acquisition.report().deliveredFramesPerSecond)
+        acquisition.frame(42L)
+        val result = acquisition.report()
         assertEquals(1L, result.acceptedFrames)
         assertNull(result.spanNanos)
         assertTrue(result.toJson().contains("\"delivered_frames_per_second\": null"))
     }
 
     @Test
-    fun acquisitionTracksMonotonicRotationMirrorAndLifecycleStates() {
-        val provenance = CameraStreamProvenance(
-            appGitSha = "0123456789abcdef",
-            appVersionName = "1.0",
-            engineeringDeviceProfileId = "android-api-36-test",
-        )
-        val acquisition = CameraAcquisitionAdapter(provenance)
-        acquisition.start()
-        val first = acquisition.acceptFrame(100L, 90)
-        val duplicate = acquisition.acceptFrame(100L, 90)
-        val invalidRotation = acquisition.acceptFrame(101L, 45)
-        val second = acquisition.acceptFrame(102L, 270)
-
+    fun rotationAndSensorGeometryAreExplicitAndNotPreviewMirroring() {
+        val acquisition = session()
+        val first = acquisition.frame(100, 90)
         assertEquals(90, first?.rotationDegrees)
-        assertTrue(first?.frontCameraMirrored == true)
-        assertNull(duplicate)
-        assertNull(invalidRotation)
-        assertEquals(270, second?.rotationDegrees)
-
-        val active = acquisition.snapshot()
-        assertEquals(2L, active.acceptedFrames)
-        assertEquals(2L, active.ignoredFrames)
-        assertEquals(CameraStreamState.ACTIVE, active.state)
-
-        acquisition.pause()
-        assertEquals(CameraStreamState.PAUSED, acquisition.snapshot().state)
-        assertNull(acquisition.acceptFrame(103L, 0))
-        acquisition.stop()
-        assertEquals(CameraStreamState.STOPPED, acquisition.snapshot().state)
+        assertEquals(640, first?.width)
+        assertEquals(480, first?.height)
+        assertFalse(first!!.analysisBufferMirrored)
+        assertNull(acquisition.frame(101, 45))
+        assertEquals(FrameRejection.INVALID_GEOMETRY, acquisition.snapshot().lastRejection)
+        assertNull(acquisition.snapshot().latestMetadata)
+        assertNull(acquisition.frame(102, width = 0))
+        assertEquals(270, acquisition.frame(103, 270)?.rotationDegrees)
+        assertEquals(CameraStreamState.ACTIVE, acquisition.snapshot().state)
+        assertNull(acquisition.snapshot().lastRejection)
+        assertEquals(2L, acquisition.report().acceptedFrames)
+        assertEquals(2L, acquisition.report().rejectedGeometry)
     }
 
     @Test
-    fun deniedUnavailableAndInvalidStatesNeverExposeRawFrames() {
-        val provenance = CameraStreamProvenance("abc123", "1.0", "device-v1")
+    fun invalidImageDoesNotExposeStaleMetadataAndNextReadableFrameRecovers() {
+        val acquisition = session()
+        assertNotNull(acquisition.frame(100))
+        assertNull(acquisition.frame(101, readable = false))
+        val failed = acquisition.snapshot()
+        assertEquals(CameraStreamState.INVALID_FRAME, failed.state)
+        assertEquals(FrameRejection.INVALID_IMAGE, failed.lastRejection)
+        assertNull(failed.latestMetadata)
+        assertNotNull(acquisition.frame(102))
+        assertEquals(CameraStreamState.ACTIVE, acquisition.snapshot().state)
+        assertEquals(1L, acquisition.report().rejectedImages)
+        // A readable frame can be optically occluded. Acquisition does not infer gaze or visibility.
+    }
+
+    @Test
+    fun stoppedPausedDeniedAndUnavailableStreamsRejectLateFrames() {
         val acquisition = CameraAcquisitionAdapter(provenance)
-
-        acquisition.denyPermission()
-        assertEquals(CameraStreamState.PERMISSION_DENIED, acquisition.snapshot().state)
-        acquisition.markUnavailable()
-        assertEquals(CameraStreamState.CAMERA_UNAVAILABLE, acquisition.snapshot().state)
-        acquisition.markInvalidFrame()
-        assertEquals(CameraStreamState.INVALID_FRAME, acquisition.snapshot().state)
-        assertEquals(1L, acquisition.snapshot().ignoredFrames)
+        assertNull(acquisition.frame(100))
+        acquisition.start()
+        acquisition.frame(100)
+        acquisition.pause()
+        assertEquals(CameraStreamState.PAUSED, acquisition.report().streamState)
+        assertNull(acquisition.frame(101))
         assertNull(acquisition.snapshot().latestMetadata)
+        acquisition.stop()
+        assertEquals(CameraStreamState.STOPPED, acquisition.report().streamState)
+        assertNull(acquisition.frame(102))
+        acquisition.denyPermission()
+        assertNull(acquisition.frame(103))
+        assertEquals(CameraStreamState.PERMISSION_DENIED, acquisition.report().streamState)
+        acquisition.markUnavailable()
+        assertNull(acquisition.frame(104))
+        assertEquals(CameraStreamState.CAMERA_UNAVAILABLE, acquisition.report().streamState)
+        assertEquals(1L, acquisition.report().acceptedFrames)
+    }
 
-        acquisition.markBackpressure()
-        assertEquals(CameraStreamState.FRAME_QUEUE_OVERFLOW, acquisition.snapshot().state)
-        assertEquals(2L, acquisition.snapshot().ignoredFrames)
+    @Test
+    fun restartingUsesNewCountersAndTimestampDomain() {
+        val acquisition = session()
+        acquisition.frame(500)
+        acquisition.frame(499)
+        acquisition.stop()
+        acquisition.start()
+        assertNull(acquisition.snapshot().latestMetadata)
+        assertNotNull(acquisition.frame(10))
+        assertEquals(1L, acquisition.report().acceptedFrames)
+        assertEquals(0L, acquisition.report().ignoredTimestamps)
+        assertNull(acquisition.report().spanNanos)
     }
 
     @Test
     fun provenanceIsRequiredAndNoImageDataIsStored() {
         assertThrows(IllegalArgumentException::class.java) {
-            CameraStreamProvenance("", "1.0", "device-v1")
+            CameraStreamProvenance("", "1.1.0", "device-v1")
         }
-        val provenance = CameraStreamProvenance("abc123", "1.0", "device-v1")
         val snapshot = CameraAcquisitionAdapter(provenance).snapshot()
         assertEquals(provenance, snapshot.provenance)
         assertNull(snapshot.latestMetadata)

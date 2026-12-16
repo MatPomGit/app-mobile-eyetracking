@@ -2,6 +2,7 @@ package com.edu.eyetracking.ui.camera
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.ImageFormat
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -42,7 +43,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.edu.eyetracking.measurement.CameraDiagnosticReport
 import com.edu.eyetracking.measurement.CameraAcquisitionAdapter
 import com.edu.eyetracking.measurement.CameraStreamProvenance
-import com.edu.eyetracking.measurement.FrameCadence
+import com.edu.eyetracking.measurement.CameraStreamState
 import com.edu.eyetracking.BuildConfig
 import java.io.IOException
 import java.util.concurrent.ExecutionException
@@ -55,19 +56,11 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
-    var session by remember { mutableStateOf<FrameCadence?>(null) }
-    var acquisition by remember {
-        val profile = "android-api-${Build.VERSION.SDK_INT}-${Build.MANUFACTURER}-${Build.MODEL}"
+    var session by remember { mutableStateOf<CameraAcquisitionAdapter?>(null) }
+    val provenance = remember {
+        val profile = "v1-android-api-${Build.VERSION.SDK_INT}-${Build.MANUFACTURER}-${Build.MODEL}"
             .replace(Regex("[^A-Za-z0-9_.-]"), "-")
-        mutableStateOf(
-            CameraAcquisitionAdapter(
-                CameraStreamProvenance(
-                    appGitSha = BuildConfig.GIT_COMMIT_SHA,
-                    appVersionName = BuildConfig.VERSION_NAME,
-                    engineeringDeviceProfileId = profile,
-                )
-            )
-        )
+        CameraStreamProvenance(BuildConfig.GIT_COMMIT_SHA, BuildConfig.VERSION_NAME, profile)
     }
     var report by remember { mutableStateOf<CameraDiagnosticReport?>(null) }
     var status by remember { mutableStateOf("Kamera wyłączona.") }
@@ -76,20 +69,24 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
     fun start() {
         report = null
         status = "Łączenie z przednią kamerą…"
-        session = FrameCadence()
-        acquisition.start()
+        session = CameraAcquisitionAdapter(provenance).apply { start() }
     }
-    fun stop(message: String) {
+    fun stop(message: String, reason: CameraStreamState = CameraStreamState.STOPPED) {
         val finished = session ?: return
-        report = finished.snapshot()
+        when (reason) {
+            CameraStreamState.PAUSED -> finished.pause()
+            CameraStreamState.CAMERA_UNAVAILABLE -> finished.markUnavailable()
+            CameraStreamState.PERMISSION_DENIED -> finished.denyPermission()
+            else -> finished.stop()
+        }
+        report = finished.report()
         session = null
-        acquisition.stop()
         status = message
     }
     val requestPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) start()
         else if (!granted) {
-            acquisition.denyPermission()
+            report = CameraAcquisitionAdapter(provenance).apply { denyPermission() }.report()
             status = "Brak zgody na kamerę. Możesz włączyć zgodę w ustawieniach Androida."
         }
     }
@@ -124,8 +121,7 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP) {
-                acquisition.pause()
-                stop("Kamera zatrzymana po przejściu w tło.")
+                stop("Kamera zatrzymana po przejściu w tło.", CameraStreamState.PAUSED)
             }
         }
         owner.lifecycle.addObserver(observer)
@@ -149,12 +145,12 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
                 },
             ) { Text("Włącz przednią kamerę") }
             report?.let { snapshot ->
-                Text("Przyjęte klatki: ${snapshot.acceptedFrames}. Odrzucone znaczniki czasu: ${snapshot.ignoredTimestamps}.")
+                Text("Przyjęte klatki: ${snapshot.acceptedFrames}. Odrzucone znaczniki czasu: ${snapshot.ignoredTimestamps}. Nieprawidłowa geometria: ${snapshot.rejectedGeometry}. Nieczytelne klatki: ${snapshot.rejectedImages}.")
                 snapshot.deliveredFramesPerSecond?.let { fps ->
                     Text("Średnia kadencja dostarczonych klatek: %.1f kl./s".format(fps))
                 }
                 Button(
-                    enabled = !exportInProgress && snapshot.acceptedFrames > 0,
+                    enabled = !exportInProgress,
                     onClick = {
                         exportInProgress = true
                         createReport.launch("diagnostyka-kamery.json")
@@ -165,11 +161,14 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
             Button(onClick = { stop("Kamera zatrzymana.") }) { Text("Zatrzymaj") }
             FrontCameraPreview(
                 active,
-                acquisition,
-                onStreaming = { status = "Działa podgląd przedniej kamery." },
+                onStreaming = {
+                    if (session === active) status = "Działa podgląd przedniej kamery."
+                },
                 onFailure = {
-                    acquisition.markUnavailable()
-                    stop("Przednia kamera jest niedostępna. Sprawdź uprawnienia i spróbuj ponownie.")
+                    if (session === active) {
+                        stop("Przednia kamera jest niedostępna. Sprawdź uprawnienia i spróbuj ponownie.",
+                            CameraStreamState.CAMERA_UNAVAILABLE)
+                    }
                 },
             )
         }
@@ -178,15 +177,14 @@ internal fun CameraDiagnosticsScreen(modifier: Modifier = Modifier) {
 
 @Composable
 private fun FrontCameraPreview(
-    frames: FrameCadence,
     acquisition: CameraAcquisitionAdapter,
     onStreaming: () -> Unit,
     onFailure: () -> Unit,
 ) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
-    val controller = remember(context, frames) { LifecycleCameraController(context) }
-    val view = remember(context, frames) {
+    val controller = remember(context, acquisition) { LifecycleCameraController(context) }
+    val view = remember(context, acquisition) {
         PreviewView(context).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE }
     }
     AndroidView(factory = { view }, modifier = Modifier.fillMaxWidth().height(220.dp))
@@ -216,12 +214,15 @@ private fun FrontCameraPreview(
                         controller.setImageAnalysisAnalyzer(executor, ImageAnalysis.Analyzer { image ->
                             try {
                                 if (!disposed) {
-                                    val timestamp = image.imageInfo.timestamp
-                                    val metadataAccepted = acquisition.acceptFrame(
-                                        timestamp,
+                                    acquisition.acceptFrame(
+                                        image.imageInfo.timestamp,
                                         image.imageInfo.rotationDegrees,
+                                        image.width,
+                                        image.height,
+                                        image.format == ImageFormat.YUV_420_888 &&
+                                            image.planes.size == 3 &&
+                                            image.planes.all { it.buffer.hasRemaining() },
                                     )
-                                    if (metadataAccepted != null) frames.record(timestamp)
                                 }
                             } finally {
                                 image.close()
@@ -245,6 +246,9 @@ private fun FrontCameraPreview(
         }, executor)
         onDispose {
             disposed = true
+            if (acquisition.snapshot().state in listOf(CameraStreamState.ACTIVE, CameraStreamState.INVALID_FRAME)) {
+                acquisition.stop()
+            }
             view.previewStreamState.removeObserver(previewObserver)
             state?.removeObserver(cameraObserver)
             controller.clearImageAnalysisAnalyzer()
