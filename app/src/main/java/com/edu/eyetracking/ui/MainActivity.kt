@@ -1,4 +1,4 @@
-package com.edu.eyetracking
+package com.edu.eyetracking.ui
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -38,6 +38,8 @@ import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import com.edu.eyetracking.measurement.SyntheticCalibrationCheck
 import com.edu.eyetracking.ui.theme.EdgeEyeTrackingTheme
+import com.edu.eyetracking.ui.camera.CameraDiagnosticsScreen
+import com.edu.eyetracking.R
 import android.app.Activity
 
 class MainActivity : ComponentActivity() {
