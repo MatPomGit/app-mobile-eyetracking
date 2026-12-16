@@ -1,5 +1,111 @@
 package com.edu.eyetracking.measurement
 
+enum class CameraStreamState {
+    STOPPED,
+    ACTIVE,
+    PAUSED,
+    PERMISSION_DENIED,
+    CAMERA_UNAVAILABLE,
+    FRAME_QUEUE_OVERFLOW,
+    INVALID_FRAME,
+}
+
+data class CameraStreamProvenance(
+    val appGitSha: String,
+    val appVersionName: String,
+    val engineeringDeviceProfileId: String,
+) {
+    init {
+        require(appGitSha.isNotBlank())
+        require(appVersionName.isNotBlank())
+        require(engineeringDeviceProfileId.isNotBlank())
+    }
+}
+
+data class CameraFrameMetadata(
+    val monotonicTimestampNanos: Long,
+    val rotationDegrees: Int,
+    val frontCameraMirrored: Boolean = true,
+) {
+    init {
+        require(monotonicTimestampNanos >= 0)
+        require(rotationDegrees in setOf(0, 90, 180, 270))
+    }
+}
+
+internal class CameraAcquisitionAdapter(private val provenance: CameraStreamProvenance) {
+    private var state = CameraStreamState.STOPPED
+    private var latestTimestamp: Long? = null
+    private var acceptedFrames = 0L
+    private var ignoredFrames = 0L
+    private var latestMetadata: CameraFrameMetadata? = null
+
+    fun start() {
+        state = CameraStreamState.ACTIVE
+    }
+
+    fun pause() {
+        state = CameraStreamState.PAUSED
+    }
+
+    fun stop() {
+        state = CameraStreamState.STOPPED
+    }
+
+    fun denyPermission() {
+        state = CameraStreamState.PERMISSION_DENIED
+    }
+
+    fun markUnavailable() {
+        state = CameraStreamState.CAMERA_UNAVAILABLE
+    }
+
+    fun markBackpressure() {
+        ignoredFrames++
+        state = CameraStreamState.FRAME_QUEUE_OVERFLOW
+    }
+
+    fun markInvalidFrame() {
+        ignoredFrames++
+        state = CameraStreamState.INVALID_FRAME
+    }
+
+    fun acceptFrame(timestampNanos: Long, rotationDegrees: Int): CameraFrameMetadata? {
+        if (state != CameraStreamState.ACTIVE) return null
+        val previous = latestTimestamp
+        if (timestampNanos < 0 || (previous != null && timestampNanos <= previous)) {
+            ignoredFrames++
+            return null
+        }
+        if (rotationDegrees !in setOf(0, 90, 180, 270)) {
+            ignoredFrames++
+            return null
+        }
+
+        val metadata = CameraFrameMetadata(timestampNanos, rotationDegrees)
+        latestTimestamp = timestampNanos
+        latestMetadata = metadata
+        acceptedFrames++
+        return metadata
+    }
+
+    fun snapshot(): CameraAcquisitionSnapshot = CameraAcquisitionSnapshot(
+        provenance = provenance,
+        state = state,
+        acceptedFrames = acceptedFrames,
+        ignoredFrames = ignoredFrames,
+        latestMetadata = latestMetadata,
+    )
+}
+
+data class CameraAcquisitionSnapshot(
+    val provenance: CameraStreamProvenance,
+    val state: CameraStreamState,
+    val acceptedFrames: Long,
+    val ignoredFrames: Long,
+    val latestMetadata: CameraFrameMetadata?,
+)
+
 /** Aggregate timestamps of frames delivered to the analyzer; never reads the image planes. */
 internal class FrameCadence {
     private var first: Long? = null

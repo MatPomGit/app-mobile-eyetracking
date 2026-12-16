@@ -43,3 +43,24 @@ Environment: source inspected through authenticated GitHub repository connector;
 - Progression: **NO-GO** for participant-facing E01 or research performance claims until E00 implementation qualification, approved E01 protocol and applicable ethics/privacy route.
 
 Related: `docs/research_plan.md`, `docs/measurement_contract.md`, issues #3, #8, #9, #10.
+
+## Issue #4 camera acquisition update
+
+Date: 2026-12-16
+Parent baseline: `main@0c70896c7bbed01c7a4a639381ec6ea537291b69`
+Evidence class: **software only**
+
+Added a versioned `CameraStreamProvenance` record with app Git SHA, app version and engineering device profile, plus `CameraAcquisitionAdapter` states for active, paused, stopped, denied permission, unavailable camera, invalid frame and frame queue overflow.
+The adapter rejects negative/non-monotonic timestamps and unsupported rotation values. CameraX is configured with latest-frame backpressure and receives frame rotation metadata. No image planes or pixels are retained.
+
+Executed locally:
+
+```powershell
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
+.\gradlew.bat --no-daemon assembleDebug testDebugUnitTest
+```
+
+Result: PASS. Debug APK and JVM unit tests build successfully. This does not establish camera availability or acquisition quality on a physical device.
+
+Status: Issue #4 implementation advances to software-qualified; physical-device verification remains NOT_RUN.
